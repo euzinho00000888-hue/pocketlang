@@ -6,14 +6,17 @@ Uma linguagem de programação em português que vira projeto do Pocket Code (`.
 
 ## Instalar
 
-Termux:
+Termux (não precisa instalar o Go):
 
 ```sh
-pkg install golang
-GOBIN=$PREFIX/bin go install github.com/euzinho00000888-hue/pocketlang/cmd/pocket@latest
+ARCH=$(dpkg --print-architecture)
+curl -LO https://github.com/euzinho00000888-hue/pocketlang/releases/download/v0.1.0/pocketlang_0.1.0_$ARCH.deb
+pkg install ./pocketlang_0.1.0_$ARCH.deb
 ```
 
-Linux/macOS (com Go 1.21+):
+Os pacotes `.deb` de todas as versões ficam em [Releases](https://github.com/euzinho00000888-hue/pocketlang/releases). Pra atualizar, repita o comando com o número da versão nova.
+
+Linux/macOS (com Go 1.21+), ou Termux compilando do código (`pkg install golang`):
 
 ```sh
 go install github.com/euzinho00000888-hue/pocketlang/cmd/pocket@latest
@@ -45,6 +48,15 @@ ator "Gato" {
 ```
 
 Documentação completa: https://euzinho00000888-hue.github.io/pocketlang/ (ou abra `docs/index.html`).
+
+## Lançar uma versão nova (pra quem mantém o projeto)
+
+```sh
+git tag v0.1.1
+git push origin v0.1.1
+```
+
+O GitHub Actions compila e publica os `.deb` (aarch64, arm, x86_64 e i686) em Releases.
 
 ## Estado
 

@@ -27,7 +27,7 @@ jobs:
           Version: $VERSION
           Architecture: $arch
           Maintainer: euzinho00000888-hue
-          Description: Linguagem de programação em português que gera projetos do Pocket Code
+          Description: Linguagem de programacao em portugues que gera projetos do Pocket Code
           EOF
             sed -i 's/^ *//' $d/DEBIAN/control
             dpkg-deb --build --root-owner-group $d pocketlang_${VERSION}_$arch.deb

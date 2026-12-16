@@ -1,0 +1,19 @@
+projeto "Meu primeiro jogo"
+
+ator "Gato" {
+    ao_iniciar {
+        diga "Olá, mundo!" por 2 segundos
+        mova 100 passos
+        gire 90 graus
+    }
+
+    ao_tocar {
+        diga "Você me encontrou!"
+    }
+
+    sempre {
+        se tecla("espaço") pressionada {
+            mova 10 passos
+        }
+    }
+}

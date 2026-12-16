@@ -1,0 +1,139 @@
+# Exemplo que usa praticamente tudo da linguagem PocketLang
+projeto "Tour da PocketLang"
+descricao "Cenas, blocos, variáveis, listas, sons e botões"
+
+variavel pontos = 0
+lista historico
+
+cena "Jogo" {
+    fundo "ceu.png" {
+        ao_receber "anoitecer" {
+            mude fundo para "noite.png"
+        }
+    }
+
+    ator "Herói" {
+        imagem "heroi.png"
+        imagem "heroi2.png"
+        som "bip.wav"
+        variavel vida = 3
+        lista mochila
+        posicao 0, -300
+        tamanho 120
+
+        bloco pular(altura, tempo) {
+            deslize para x, y + altura em tempo segundos
+            deslize para x, y - altura em tempo segundos
+        }
+
+        bloco piscar {
+            esconda
+            espere 0.2 segundos
+            mostre
+        }
+
+        ao_iniciar {
+            mostre pontos em -350, 850
+            volume 80
+            pergunte "Qual o seu nome?" guarde em pontos
+            pontos = 0
+            adicione "espada" em mochila
+            se contem(mochila, "espada") e total(mochila) >= 1 {
+                diga "Tenho: " & item(1, mochila) por 1 segundo
+            }
+            pense "hmm, índice " & indice(mochila, "espada") por 1 segundo
+            limpe mochila
+            aponte para 90
+            caneta cor 255, 0, 0
+            caneta tamanho 8
+            caneta abaixe
+            repita 4 vezes {
+                mova 100 passos
+                gire 90 graus esquerda
+            }
+            caneta levante
+            carimbe
+            caneta limpe
+        }
+
+        ao_tocar {
+            pontos += 1
+            vida -= 1
+            pular(200, 0.3)
+            piscar()
+            toque "bip.wav"
+            vibre 0.2 segundos
+            adicione pontos em historico
+            se vida <= 0 {
+                envie "anoitecer" e espere
+                va para cena "Fim"
+            } senao se vida = 1 {
+                fantasia "heroi2.png"
+                mude tamanho por 10
+            } senao {
+                proxima fantasia
+            }
+        }
+
+        sempre {
+            se tecla("esquerda") { x += -10 }
+            se tecla("direita") { x += 10 }
+            se tecla("cima") { y += 10 }
+            se tecla("baixo") { y -= 10 }
+            se tecla("a") ou tocando("Bola") {
+                transparencia aleatorio(10, 60)
+            }
+            quique
+        }
+
+        quando pontos > 50 e nao (vida = 0) {
+            fale "você ganhou"
+            pare outros
+        }
+    }
+
+    ator "Bola" {
+        escondido
+        ao_iniciar {
+            repita ate pontos >= 5 {
+                clone
+                espere 2 segundos
+            }
+            espere ate tocando_tela
+            brilho (50 + 10) * 2 / 2 % 90 ^ 1
+            limpe efeitos
+            frente
+        }
+        ao_clonar {
+            mostre
+            va para aleatorio(-400, 400), 800
+            repita ate y < -800 ou tocando_borda {
+                mude y por -15
+                mude x por seno(y)
+            }
+            apague clone
+        }
+        ao_tocar_tela {
+            va para dedo_x, dedo_y
+        }
+    }
+}
+
+cena "Fim" {
+    fundo "noite.png"
+    ator "Placar" {
+        som "bip.wav"
+        ao_iniciar {
+            diga juntar("Pontos: ", pontos)
+            toque "bip.wav" e espere
+            apague item 1 de historico
+            esconda pontos
+            pare sons
+            espere 3 segundos
+            se pontos > 10 { sair }
+            reinicie cena "Jogo"
+        }
+        ao_tocar { pare tudo }
+        ao_receber "nada" { pare script }
+    }
+}
